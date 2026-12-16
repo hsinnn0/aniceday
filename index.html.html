@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一沐日 ANICEHOLIDAY 感謝下午茶點餐</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            tea: {
+              50: '#F7F3EE',
+              100: '#EDE5DA',
+              200: '#DBCBB6',
+              300: '#C4AD92',
+              500: '#8C6239',
+              600: '#734E2B',
+              700: '#5A3C20',
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              200: '#C5DBC9',
+              500: '#5C7C66',
+              600: '#496552',
+              700: '#384F3F',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2D2A26;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5C8B8;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased">
+
+  <!-- 全域提示訊息 Toast -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- 菜單放大檢視 Modal -->
+  <div id="menu-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="menu-modal-content" class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+      <button type="button" id="close-menu-modal-btn" class="self-end mb-2 px-4 py-2 bg-white text-stone-800 rounded-full font-semibold shadow-lg hover:bg-stone-100 transition">
+        ✕ 關閉菜單預覽
+      </button>
+      <img id="modal-menu-img" src="" alt="放大菜單" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain bg-white" />
+    </div>
+  </div>
+
+  <!-- 活動與菜單設定 Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="settings-modal-content" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-tea-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-bold text-tea-700 flex items-center gap-2">
+          <span>⚙️</span> 編輯活動與菜單資訊
+        </h3>
+        <button type="button" id="close-settings-x-btn" class="text-stone-400 hover:text-stone-600 text-2xl leading-none p-1">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="cfg-title" class="block text-sm font-semibold text-stone-700 mb-1">活動標題</label>
+          <input id="cfg-title" type="text" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-tea-500 focus:ring-2 focus:ring-tea-200 outline-none" placeholder="例如：一沐日 ANICEHOLIDAY 感謝下午茶點餐" />
+        </div>
+
+        <div>
+          <label for="cfg-subtitle" class="block text-sm font-semibold text-stone-700 mb-1">溫馨邀請語</label>
+          <textarea id="cfg-subtitle" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-tea-500 focus:ring-2 focus:ring-tea-200 outline-none" placeholder="感謝這段時間大家的照顧與幫忙，請大家喝杯飲料，祝大家順心！"></textarea>
+        </div>
+
+        <div>
+          <label for="cfg-deadline" class="block text-sm font-semibold text-stone-700 mb-1">點餐截止時間</label>
+          <input id="cfg-deadline" type="text" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-tea-500 focus:ring-2 focus:ring-tea-200 outline-none" placeholder="例如：明日上午 10:30 前" />
+        </div>
+
+        <div class="pt-3 border-t border-stone-100">
+          <label for="cfg-menu-url" class="block text-sm font-semibold text-stone-700 mb-1">實體菜單圖片設定（二選一，選填）</label>
+          <input id="cfg-menu-url" type="url" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-tea-500 focus:ring-2 focus:ring-tea-200 outline-none text-sm mb-2" placeholder="貼上菜單圖片網址（https://...）" />
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-tea-50 text-tea-700 hover:bg-tea-100 border border-tea-200 text-sm font-medium transition">
+              <span>📷 上傳本機菜單圖片</span>
+              <input id="cfg-menu-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="clear-menu-img-btn" class="text-xs text-stone-500 hover:text-red-600 underline">清除菜單圖片</button>
+          </div>
+          <p class="text-xs text-stone-400 mt-1.5">若上傳本機圖片，系統會自動壓縮以利多人同步顯示。</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="cancel-settings-btn" class="px-5 py-2.5 rounded-xl border border-stone-300 text-stone-600 font-medium hover:bg-stone-50 transition">取消</button>
+        <button type="button" id="save-settings-btn" class="px-6 py-2.5 rounded-xl bg-tea-600 text-white font-semibold hover:bg-tea-700 shadow-md transition">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頁首資訊列 Header -->
+  <header class="bg-gradient-to-br from-tea-50 via-white to-sage-50 border-b border-tea-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs sm:text-sm font-semibold">
+              🍵 辦公室感謝下午茶
+            </span>
+            <span id="sync-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stone-200 text-xs text-stone-600">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="sync-text">連線初始化中...</span>
+            </span>
+          </div>
+          <h1 id="display-title" class="text-2xl sm:text-3xl font-bold text-tea-700 tracking-tight">
+            一沐日 ANICEHOLIDAY 感謝下午茶點餐
+          </h1>
+          <p id="display-subtitle" class="text-stone-600 text-sm sm:text-base max-w-2xl leading-relaxed">
+            感謝這段時間大家在業務上的指導與幫忙，即將前往新單位報到，想請大家喝杯一沐日，敬祝大家業務順心！
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" id="copy-invite-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage-600 text-white font-medium text-sm hover:bg-sage-700 shadow-sm transition">
+            <span>📋</span> 複製 LINE 邀請文案
+          </button>
+          <button type="button" id="open-settings-btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-tea-700 border border-tea-200 font-medium text-sm hover:bg-tea-50 shadow-sm transition">
+            <span>⚙️</span> 編輯活動/菜單
+          </button>
+        </div>
+      </div>
+
+      <!-- 截止時間與總杯數資訊卡 -->
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white/90 rounded-2xl p-4 border border-tea-100 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">⏰</div>
+          <div>
+            <div class="text-xs text-stone-500">點餐截止時間</div>
+            <div id="display-deadline" class="font-bold text-amber-800 text-base sm:text-lg">明日上午 10:30 前</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center text-xl shrink-0">🧋</div>
+          <div>
+            <div class="text-xs text-stone-500">目前已登記總杯數</div>
+            <div class="font-bold text-sage-700 text-base sm:text-lg flex items-baseline gap-1">
+              <span id="header-total-cups" class="text-2xl">0</span>
+              <span class="text-sm font-medium">杯</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 實體菜單圖片預覽區（有設定圖片時顯示） -->
+      <div id="menu-preview-wrapper" class="mt-4 hidden">
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-tea-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <img id="display-menu-thumb" src="" alt="一沐日實體菜單縮圖" class="w-20 h-20 object-cover rounded-xl border border-stone-200 cursor-pointer hover:opacity-90 transition" />
+            <div>
+              <div class="font-bold text-stone-800 text-sm sm:text-base">📋 一沐日實體菜單參考</div>
+              <p class="text-xs sm:text-sm text-stone-500">點擊圖片可放大檢視完整菜單，或直接在下方分類快選點餐。</p>
+            </div>
+          </div>
+          <button type="button" id="open-menu-modal-btn" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-tea-100 text-tea-700 font-semibold text-sm hover:bg-tea-200 transition shrink-0">
+            🔍 放大查看菜單
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-6 space-y-8">
+
+    <!-- 區塊一：點餐表單卡片 -->
+    <section class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-tea-100">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-6">
+        <div>
+          <h2 id="form-heading" class="text-xl sm:text-2xl font-bold text-tea-700 flex items-center gap-2">
+            <span>✍️</span> 我要點飲料
+          </h2>
+          <p class="text-sm text-stone-500 mt-0.5">免註冊、大按鈕直覺點選，30 秒完成登記</p>
+        </div>
+        <button type="button" id="cancel-edit-btn" class="hidden px-3.5 py-2 rounded-xl bg-stone-100 text-stone-600 text-sm font-semibold hover:bg-stone-200 transition">
+          取消修改
+        </button>
+      </div>
+
+      <form id="order-form" class="space-y-7">
+        <input type="hidden" id="edit-order-id" value="" />
+
+        <!-- 步驟 1：填寫姓名或稱呼（嚴格無分機欄位） -->
+        <div>
+          <label for="input-name" class="block text-base sm:text-lg font-bold text-stone-800 mb-2">
+            步驟 1：填寫姓名或稱呼 <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="input-name"
+            type="text"
+            required
+            placeholder="例如：王小明、科長、股長"
+            class="w-full px-4 py-3.5 text-base sm:text-lg rounded-2xl border-2 border-stone-200 focus:border-tea-500 focus:ring-2 focus:ring-tea-100 outline-none transition"
+          />
+        </div>
+
+        <!-- 步驟 2：飲料品項「全品項分類快選」 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <label class="block text-base sm:text-lg font-bold text-stone-800">
+              步驟 2：選擇飲料品項 <span class="text-red-500">*</span>
+            </label>
+            <button type="button" id="toggle-custom-drink-btn" class="text-xs sm:text-sm text-tea-600 hover:text-tea-700 underline underline-offset-4 font-medium transition">
+              找不到想喝的？點此自行輸入品項
+            </button>
+          </div>
+
+          <!-- 分類頁籤 Tabs -->
+          <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+            <!-- 由 JS 動態產生 -->
+          </div>
+
+          <!-- 品項快選按鈕牆 -->
+          <div id="drink-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
+            <!-- 由 JS 動態產生 -->
+          </div>
+
+          <!-- 自訂品項輸入框（預設隱藏） -->
+          <div id="custom-drink-wrapper" class="hidden mt-3 p-4 rounded-2xl bg-tea-50/70 border border-tea-200">
+            <label for="input-custom-drink" class="block text-sm font-bold text-tea-700 mb-1.5">
+              自行輸入一沐日其他品項：
+            </label>
+            <input
+              id="input-custom-drink"
+              type="text"
+              placeholder="請輸入完整飲料名稱..."
+              class="w-full px-4 py-3 text-base rounded-xl border-2 border-tea-200 bg-white focus:border-tea-500 outline-none transition"
+            />
+          </div>
+
+          <!-- 已選擇品項即時顯示條 -->
+          <div id="selected-drink-bar" class="mt-3.5 px-4 py-3 rounded-2xl bg-sage-50 border border-sage-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm sm:text-base">
+              <span class="text-sage-700 font-semibold">已選擇：</span>
+              <span id="selected-drink-display" class="font-bold text-tea-700 text-base sm:text-lg">尚未選擇品項</span>
+            </div>
+            <span id="selected-drink-tags" class="flex flex-wrap gap-1.5"></span>
+          </div>
+        </div>
+
+        <!-- 步驟 3：甜度與冰塊快選按鈕 -->
+        <div class="space-y-5">
+          <div>
+            <label class="block text-base sm:text-lg font-bold text-stone-800 mb-2">
+              步驟 3：選擇甜度 <span class="text-red-500">*</span>
+            </label>
+            <div id="sugar-options" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
+              <!-- 由 JS 動態產生 -->
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-base sm:text-lg font-bold text-stone-800 mb-2">
+              選擇冰塊／溫度 <span class="text-red-500">*</span>
+            </label>
+            <div id="ice-options" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2">
+              <!-- 由 JS 動態產生 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 步驟 4：加料（可複選）與備註 -->
+        <div>
+          <label class="block text-base sm:text-lg font-bold text-stone-800 mb-2">
+            步驟 4：加料（可複選）與備註 <span class="text-sm font-normal text-stone-400">(選填)</span>
+          </label>
+
+          <!-- 防重複加料溫馨提示 -->
+          <div id="topping-warning" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-center gap-2">
+            <span>💡</span>
+            <span id="topping-warning-text"></span>
+          </div>
+
+          <!-- 快選加料按鈕 -->
+          <div id="topping-options" class="flex flex-wrap gap-2.5 mb-3">
+            <!-- 由 JS 動態產生 -->
+          </div>
+
+          <!-- 備註輸入框 -->
+          <input
+            id="input-note"
+            type="text"
+            placeholder="其他特別備註（選填，無特殊需求可留白）"
+            class="w-full px-4 py-3 text-base rounded-2xl border-2 border-stone-200 focus:border-tea-500 focus:ring-2 focus:ring-tea-100 outline-none transition"
+          />
+        </div>
+
+        <!-- 確認送出點餐按鈕 -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full py-4 rounded-2xl bg-tea-600 hover:bg-tea-700 active:scale-[0.99] text-white font-bold text-lg sm:text-xl shadow-md transition flex items-center justify-center gap-2"
+          >
+            <span>✅</span> <span id="submit-btn-text">確認送出點餐</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 區塊二：即時同步點餐結果與雙模式統計 -->
+    <section class="bg-white rounded-3xl p-5 sm:p-8 shadow-sm border border-tea-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-4 mb-6">
+        <div class="flex bg-tea-50 p-1.5 rounded-2xl border border-tea-100">
+          <button
+            type="button"
+            id="tab-detail-btn"
+            class="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition bg-white text-tea-700 shadow-sm"
+          >
+            📋 點餐明細（發飲料對照用）
+          </button>
+          <button
+            type="button"
+            id="tab-summary-btn"
+            class="flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition text-stone-600 hover:text-tea-700"
+          >
+            📞 品項彙整（訂購專用）
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-sm text-stone-600">
+          <span>目前總計：</span>
+          <span id="section-total-cups" class="px-3.5 py-1 rounded-full bg-sage-100 text-sage-700 font-bold text-base">0 杯</span>
+        </div>
+      </div>
+
+      <!-- 頁籤 1：點餐明細（發飲料對照用，無分機欄位） -->
+      <div id="panel-detail" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-stone-500">飲料送到辦公室時，可直接對照姓名發放；點選右側按鈕可修改或刪除。</p>
+          <button type="button" id="export-csv-btn" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-semibold hover:bg-sage-700 shadow-sm transition">
+            📥 匯出 Excel (CSV)
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-stone-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-tea-50 text-tea-700 text-sm border-b border-tea-100">
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap">#</th>
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap">姓名／稱呼</th>
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap">飲料品項</th>
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap">甜度／冰塊</th>
+                <th class="py-3.5 px-4 font-bold whitespace-nowrap">加料與備註</th>
+                <th class="py-3.5 px-4 font-bold text-right whitespace-nowrap">操作</th>
+              </tr>
+            </thead>
+            <tbody id="detail-table-body" class="divide-y divide-stone-100 text-sm sm:text-base">
+              <!-- 由 JS 動態填入 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 頁籤 2：品項彙整（訂購專用） -->
+      <div id="panel-summary" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sage-50/80 p-4 rounded-2xl border border-sage-100">
+          <div>
+            <h3 class="font-bold text-sage-700 text-base">📞 打電話／傳訊息向一沐日訂購專用清單</h3>
+            <p class="text-xs sm:text-sm text-stone-600 mt-0.5">已自動合併相同「飲品＋甜度＋冰塊＋加料」計算總杯數，照著唸即可！</p>
+          </div>
+          <button type="button" id="copy-summary-btn" class="px-5 py-2.5 rounded-xl bg-sage-600 text-white font-bold text-sm hover:bg-sage-700 shadow-sm transition shrink-0">
+            📋 一鍵複製訂購彙整文字
+          </button>
+        </div>
+
+        <div id="summary-list-container" class="space-y-3">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 應用程式主邏輯（含 Firebase 即時同步與單機自動降級） -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ===========================
+    // 一沐日 ANICEHOLIDAY 全品項分類菜單資料
+    // ===========================
+    const MENU_CATEGORIES = [
+      {
+        id: 'popular',
+        label: '⭐ 人氣必點',
+        drinks: [
+          { name: '油切蕎麥茶', tags: ['無咖啡因'] },
+          { name: '逮丸奶茶', tags: ['含草仔粿'] },
+          { name: '粉粿桂花檸檬', tags: ['含粉粿', '固定甜度'] },
+          { name: '荔枝烏龍', tags: [] },
+          { name: '粉粿黑糖奶茶', tags: ['含粉粿'] },
+          { name: '黃金蕎麥拿鐵', tags: ['無咖啡因'] },
+          { name: '奶蓋招牌紅', tags: [] },
+          { name: '經典紅茶拿鐵', tags: [] }
+        ]
+      },
+      {
+        id: 'pure-tea',
+        label: '🍵 醇茶系列',
+        drinks: [
+          { name: '招牌紅茶', tags: [] },
+          { name: '島嶼紅茶', tags: [] },
+          { name: '四季春青茶', tags: [] },
+          { name: '高山青茶', tags: [] },
+          { name: '茉莉綠茶', tags: [] },
+          { name: '炭培烏龍', tags: [] },
+          { name: '糯香烏龍', tags: [] },
+          { name: '黃金蕎麥茶', tags: ['無咖啡因'] },
+          { name: '油切蕎麥茶', tags: ['無咖啡因'] },
+          { name: '冬瓜茶', tags: ['無咖啡因', '固定甜度'] }
+        ]
+      },
+      {
+        id: 'milk-tea',
+        label: '🥛 奶茶・拿鐵',
+        drinks: [
+          { name: '逮丸奶茶', tags: ['含草仔粿'] },
+          { name: '粉粿黑糖奶茶', tags: ['含粉粿'] },
+          { name: '招牌奶茶', tags: [] },
+          { name: '烏龍奶茶', tags: [] },
+          { name: '黃金蕎麥奶茶', tags: ['無咖啡因'] },
+          { name: '油切蕎麥奶茶', tags: ['無咖啡因'] },
+          { name: '經典紅茶拿鐵', tags: [] },
+          { name: '黃金蕎麥拿鐵', tags: ['無咖啡因'] },
+          { name: '烏龍拿鐵', tags: [] },
+          { name: '冬瓜鮮奶', tags: ['無咖啡因', '固定甜度'] },
+          { name: '黑糖鮮奶', tags: ['無咖啡因', '固定甜度'] }
+        ]
+      },
+      {
+        id: 'fruit-tea',
+        label: '🍋 果茶・特調',
+        drinks: [
+          { name: '粉粿桂花檸檬', tags: ['含粉粿', '固定甜度'] },
+          { name: '荔枝烏龍', tags: [] },
+          { name: '桂花檸檬', tags: ['無咖啡因'] },
+          { name: '翡翠檸檬', tags: [] },
+          { name: '鮮榨柳丁綠', tags: [] },
+          { name: '百香果綠茶', tags: [] },
+          { name: '冬瓜檸檬', tags: ['無咖啡因', '固定甜度'] },
+          { name: '梅子綠茶', tags: [] },
+          { name: '多多綠茶', tags: [] },
+          { name: '金桔檸檬', tags: ['無咖啡因'] }
+        ]
+      },
+      {
+        id: 'cheese-foam',
+        label: '🧀 芝士奶蓋',
+        drinks: [
+          { name: '奶蓋招牌紅', tags: [] },
+          { name: '奶蓋茉莉綠', tags: [] },
+          { name: '奶蓋高山青', tags: [] },
+          { name: '奶蓋炭培烏龍', tags: [] },
+          { name: '奶蓋油切蕎麥', tags: ['無咖啡因'] },
+          { name: '奶蓋糯香烏龍', tags: [] }
+        ]
+      },
+      {
+        id: 'chewy',
+        label: '🧋 口感・咀嚼',
+        drinks: [
+          { name: '粉粿黑糖檸檬', tags: ['含粉粿', '固定甜度'] },
+          { name: '黑糖粉粿紅茶拿鐵', tags: ['含粉粿'] },
+          { name: '珍珠奶茶', tags: [] },
+          { name: '珍珠紅茶拿鐵', tags: [] },
+          { name: '椰果四季春', tags: [] }
+        ]
+      }
+    ];
+
+    const SUGAR_OPTIONS = ['無糖', '一分糖', '微糖', '半糖', '少糖', '正常糖', '固定甜度'];
+    const ICE_OPTIONS = ['熱飲', '溫飲', '常溫', '完全去冰', '微冰', '少冰', '正常冰'];
+    const TOPPING_OPTIONS = ['加草仔粿', '加粉粿', '加珍珠', '加椰果', '加奶蓋', '加愛玉'];
+
+    const DEFAULT_SETTINGS = {
+      title: '一沐日 ANICEHOLIDAY 感謝下午茶點餐',
+      subtitle: '感謝這段時間大家在業務上的指導與幫忙，即將前往新單位報到，想請大家喝杯一沐日，敬祝大家業務順心！',
+      deadline: '明日上午 10:30 前',
+      menuImage: ''
+    };
+
+    // ===========================
+    // 應用程式狀態
+    // ===========================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'aniceholiday-office-tea';
+
+    let currentSettings = { ...DEFAULT_SETTINGS };
+    let ordersList = [];
+
+    let activeCategoryId = 'popular';
+    let selectedDrinkName = '';
+    let selectedDrinkTags = [];
+    let isCustomDrinkMode = false;
+    let selectedSugar = '微糖';
+    let selectedIce = '微冰';
+    let selectedToppings = new Set();
+    let activeResultTab = 'detail';
+
+    // ===========================
+    // 工具函式
+    // ===========================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-tea-700' : 'bg-sage-700');
+      toast.className = `${bgClass} text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 pointer-events-auto`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✨'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function findDrinkMeta(name) {
+      for (const cat of MENU_CATEGORIES) {
+        const found = cat.drinks.find(d => d.name === name);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    // ===========================
+    // 畫面渲染函式
+    // ===========================
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = '';
+      MENU_CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = cat.id === activeCategoryId;
+        btn.className = `shrink-0 px-4 py-2.5 rounded-2xl text-sm sm:text-base font-bold transition border-2 ${
+          isActive
+            ? 'bg-tea-600 text-white border-tea-600 shadow-sm'
+            : 'bg-tea-50/70 text-tea-700 border-tea-100 hover:bg-tea-100'
+        }`;
+        btn.textContent = cat.label;
+        btn.addEventListener('click', () => {
+          activeCategoryId = cat.id;
+          renderCategoryTabs();
+          renderDrinkGrid();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderDrinkGrid() {
+      const container = document.getElementById('drink-grid');
+      container.innerHTML = '';
+      const category = MENU_CATEGORIES.find(c => c.id === activeCategoryId) || MENU_CATEGORIES[0];
+
+      category.drinks.forEach(drink => {
+        const isSelected = !isCustomDrinkMode && selectedDrinkName === drink.name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-3.5 rounded-2xl border-2 transition flex flex-col justify-between gap-2 min-h-[76px] ${
+          isSelected
+            ? 'bg-tea-600 text-white border-tea-600 shadow-md ring-2 ring-tea-200'
+            : 'bg-white text-stone-800 border-stone-200 hover:border-tea-300 hover:bg-tea-50/50'
+        }`;
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'font-bold text-sm sm:text-base leading-snug';
+        titleEl.textContent = drink.name;
+        btn.appendChild(titleEl);
+
+        if (drink.tags && drink.tags.length > 0) {
+          const tagsWrap = document.createElement('div');
+          tagsWrap.className = 'flex flex-wrap gap-1';
+          drink.tags.forEach(tag => {
+            const badge = document.createElement('span');
+            badge.className = `text-[11px] px-2 py-0.5 rounded-full font-medium ${
+              isSelected
+                ? 'bg-white/20 text-white'
+                : (tag === '無咖啡因'
+                    ? 'bg-sage-100 text-sage-700'
+                    : (tag === '固定甜度' ? 'bg-amber-100 text-amber-800' : 'bg-tea-100 text-tea-700'))
+            }`;
+            badge.textContent = tag;
+            tagsWrap.appendChild(badge);
+          });
+          btn.appendChild(tagsWrap);
+        }
+
+        btn.addEventListener('click', () => {
+          isCustomDrinkMode = false;
+          document.getElementById('custom-drink-wrapper').classList.add('hidden');
+          document.getElementById('input-custom-drink').value = '';
+          selectedDrinkName = drink.name;
+          selectedDrinkTags = drink.tags || [];
+
+          // 若品項為固定甜度，自動幫忙切到「固定甜度」
+          if (selectedDrinkTags.includes('固定甜度')) {
+            selectedSugar = '固定甜度';
+            renderSugarButtons();
+          }
+
+          renderDrinkGrid();
+          updateSelectedDrinkDisplay();
+          updateToppingWarning();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function updateSelectedDrinkDisplay() {
+      const displayEl = document.getElementById('selected-drink-display');
+      const tagsEl = document.getElementById('selected-drink-tags');
+      tagsEl.innerHTML = '';
+
+      if (!selectedDrinkName) {
+        displayEl.textContent = '尚未選擇品項';
+        displayEl.className = 'font-medium text-stone-400 text-base';
+        return;
+      }
+
+      displayEl.textContent = selectedDrinkName;
+      displayEl.className = 'font-bold text-tea-700 text-base sm:text-lg';
+
+      selectedDrinkTags.forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white border border-sage-200 text-sage-700 font-semibold';
+        span.textContent = tag;
+        tagsEl.appendChild(span);
+      });
+    }
+
+    function updateToppingWarning() {
+      const warningBox = document.getElementById('topping-warning');
+      const warningText = document.getElementById('topping-warning-text');
+
+      const hasCaoZaiGuo = selectedDrinkTags.includes('含草仔粿') || selectedDrinkName.includes('逮丸奶茶');
+      const hasFenGuo = selectedDrinkTags.includes('含粉粿') || selectedDrinkName.includes('粉粿');
+
+      if (hasCaoZaiGuo) {
+        warningText.textContent = `貼心提醒：「${selectedDrinkName}」本身已內含招牌草仔粿，若不需要雙倍配料可略過「加草仔粿」喔！`;
+        warningBox.classList.remove('hidden');
+      } else if (hasFenGuo) {
+        warningText.textContent = `貼心提醒：「${selectedDrinkName}」本身已內含招牌粉粿，若不需要雙倍配料可略過「加粉粿」喔！`;
+        warningBox.classList.remove('hidden');
+      } else {
+        warningBox.classList.add('hidden');
+      }
+    }
+
+    function renderSugarButtons() {
+      const container = document.getElementById('sugar-options');
+      container.innerHTML = '';
+      SUGAR_OPTIONS.forEach(opt => {
+        const isSelected = opt === selectedSugar;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition ${
+          isSelected
+            ? 'bg-tea-600 text-white border-tea-600 shadow-sm'
+            : 'bg-white text-stone-700 border-stone-200 hover:border-tea-300 hover:bg-tea-50/50'
+        }`;
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          selectedSugar = opt;
+          renderSugarButtons();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderIceButtons() {
+      const container = document.getElementById('ice-options');
+      container.innerHTML = '';
+      ICE_OPTIONS.forEach(opt => {
+        const isSelected = opt === selectedIce;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-3 px-2 rounded-2xl font-bold text-sm sm:text-base border-2 transition ${
+          isSelected
+            ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
+            : 'bg-white text-stone-700 border-stone-200 hover:border-sage-300 hover:bg-sage-50/50'
+        }`;
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          selectedIce = opt;
+          renderIceButtons();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderToppingButtons() {
+      const container = document.getElementById('topping-options');
+      container.innerHTML = '';
+      TOPPING_OPTIONS.forEach(opt => {
+        const isSelected = selectedToppings.has(opt);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-4 py-2.5 rounded-2xl text-sm sm:text-base font-bold border-2 transition ${
+          isSelected
+            ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+            : 'bg-tea-50/60 text-tea-700 border-tea-200 hover:bg-tea-100'
+        }`;
+        btn.textContent = isSelected ? `✓ ${opt}` : `+ ${opt}`;
+        btn.addEventListener('click', () => {
+          if (selectedToppings.has(opt)) {
+            selectedToppings.delete(opt);
+          } else {
+            selectedToppings.add(opt);
+          }
+          renderToppingButtons();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSettingsUI() {
+      document.getElementById('display-title').textContent = currentSettings.title || DEFAULT_SETTINGS.title;
+      document.getElementById('display-subtitle').textContent = currentSettings.subtitle || DEFAULT_SETTINGS.subtitle;
+      document.getElementById('display-deadline').textContent = currentSettings.deadline || DEFAULT_SETTINGS.deadline;
+
+      const menuWrapper = document.getElementById('menu-preview-wrapper');
+      const menuThumb = document.getElementById('display-menu-thumb');
+      const modalImg = document.getElementById('modal-menu-img');
+
+      if (currentSettings.menuImage) {
+        menuWrapper.classList.remove('hidden');
+        menuThumb.src = currentSettings.menuImage;
+        modalImg.src = currentSettings.menuImage;
+      } else {
+        menuWrapper.classList.add('hidden');
+        menuThumb.src = '';
+        modalImg.src = '';
+      }
+    }
+
+    function formatToppingsAndNote(order) {
+      const parts = [];
+      if (Array.isArray(order.toppings) && order.toppings.length > 0) {
+        parts.push(order.toppings.join('、'));
+      }
+      if (order.note && order.note.trim()) {
+        parts.push(order.note.trim());
+      }
+      return parts.join(' / ');
+    }
+
+    function renderOrdersUI() {
+      const totalCups = ordersList.length;
+      document.getElementById('header-total-cups').textContent = totalCups;
+      document.getElementById('section-total-cups').textContent = `${totalCups} 杯`;
+
+      // 1. 點餐明細表（發飲料對照用，無分機）
+      const tbody = document.getElementById('detail-table-body');
+      tbody.innerHTML = '';
+
+      if (ordersList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-stone-400">
+              <div class="text-3xl mb-2">🧋</div>
+              <div>目前還沒有人點餐，快來搶頭香吧！</div>
+            </td>
+          </tr>
+        `;
+      } else {
+        ordersList.forEach((order, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-tea-50/40 transition';
+
+          const extraText = formatToppingsAndNote(order) || '—';
+
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 text-stone-500 font-medium">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-bold text-stone-800">${escapeHtml(order.name)}</td>
+            <td class="py-3.5 px-4 font-bold text-tea-700">${escapeHtml(order.drink)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-0.5 rounded-lg bg-tea-100/80 text-tea-700 text-xs sm:text-sm font-semibold">${escapeHtml(order.sugar)}</span>
+              <span class="inline-block px-2.5 py-0.5 rounded-lg bg-sage-100/80 text-sage-700 text-xs sm:text-sm font-semibold ml-1">${escapeHtml(order.ice)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-stone-600 text-sm">${escapeHtml(extraText)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5"></td>
+          `;
+
+          const actionTd = tr.lastElementChild;
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-tea-100 text-stone-700 hover:text-tea-700 text-xs font-semibold transition';
+          editBtn.textContent = '修改';
+          editBtn.addEventListener('click', () => startEditOrder(order.id));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition';
+          delBtn.textContent = '刪除';
+          delBtn.addEventListener('click', () => deleteOrder(order.id));
+
+          actionTd.appendChild(editBtn);
+          actionTd.appendChild(delBtn);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // 2. 品項彙整（訂購專用）
+      const summaryContainer = document.getElementById('summary-list-container');
+      summaryContainer.innerHTML = '';
+
+      if (ordersList.length === 0) {
+        summaryContainer.innerHTML = `
+          <div class="py-12 text-center text-stone-400 border-2 border-dashed border-stone-200 rounded-2xl">
+            尚無點餐資料可彙整
+          </div>
+        `;
+      } else {
+        const groupedArray = buildSummaryGroups();
+        groupedArray.forEach((item, i) => {
+          const card = document.createElement('div');
+          card.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-cream border border-tea-100';
+          card.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-stone-400">#${i + 1}</span>
+                <span class="text-lg font-bold text-tea-700">${escapeHtml(item.drink)}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-tea-100 text-tea-700 text-sm font-semibold">${escapeHtml(item.sugar)} / ${escapeHtml(item.ice)}</span>
+                ${item.extra ? `<span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-sm font-semibold">+ ${escapeHtml(item.extra)}</span>` : ''}
+              </div>
+              <div class="text-xs sm:text-sm text-stone-500">
+                訂購同仁：${item.names.map(n => escapeHtml(n)).join('、')}
+              </div>
+            </div>
+            <div class="self-end sm:self-center shrink-0">
+              <span class="inline-flex items-baseline gap-1 px-4 py-1.5 rounded-xl bg-sage-600 text-white font-bold">
+                <span class="text-xl">${item.count}</span>
+                <span class="text-xs">杯</span>
+              </span>
+            </div>
+          `;
+          summaryContainer.appendChild(card);
+        });
+      }
+    }
+
+    function buildSummaryGroups() {
+      const groupedMap = new Map();
+      ordersList.forEach(order => {
+        const cleanDrink = (order.drink || '').trim();
+        const sortedToppings = Array.isArray(order.toppings) ? [...order.toppings].sort().join('、') : '';
+        const cleanNote = (order.note || '').trim();
+        const extraParts = [sortedToppings, cleanNote].filter(Boolean).join(' / ');
+
+        const key = `${cleanDrink}__${order.sugar}__${order.ice}__${extraParts}`;
+        if (!groupedMap.has(key)) {
+          groupedMap.set(key, {
+            drink: cleanDrink,
+            sugar: order.sugar,
+            ice: order.ice,
+            extra: extraParts,
+            count: 0,
+            names: []
+          });
+        }
+        const entry = groupedMap.get(key);
+        entry.count += 1;
+        entry.names.push(order.name);
+      });
+
+      return Array.from(groupedMap.values()).sort((a, b) => a.drink.localeCompare(b.drink, 'zh-Hant'));
+    }
+
+    // ===========================
+    // 表單操作（新增、修改、刪除）
+    // ===========================
+    async function handleOrderSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value.trim();
+      const customDrinkVal = document.getElementById('input-custom-drink').value.trim();
+      const finalDrink = isCustomDrinkMode ? customDrinkVal : selectedDrinkName;
+      const note = document.getElementById('input-note').value.trim();
+      const editId = document.getElementById('edit-order-id').value;
+
+      if (!name) {
+        showToast('請填寫「姓名或稱呼」喔！', 'error');
+        document.getElementById('input-name').focus();
+        return;
+      }
+      if (!finalDrink) {
+        showToast('請先點選一款飲料品項（或自行輸入品項）！', 'error');
+        return;
+      }
+
+      const payload = {
+        name,
+        drink: finalDrink,
+        sugar: selectedSugar,
+        ice: selectedIce,
+        toppings: Array.from(selectedToppings),
+        note,
+        updatedAt: Date.now()
+      };
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        if (isFirebaseReady && currentUser) {
+          const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'aniceholiday_orders');
+          if (editId) {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'aniceholiday_orders', editId);
+            await updateDoc(docRef, payload);
+            showToast(`已更新「${name}」的點餐紀錄！`);
+          } else {
+            payload.createdAt = Date.now();
+            await addDoc(ordersCol, payload);
+            showToast(`感謝 ${name}！已成功登記「${finalDrink}」`);
+          }
+        } else {
+          // 單機記憶體降級模式
+          if (editId) {
+            const idx = ordersList.findIndex(o => o.id === editId);
+            if (idx !== -1) ordersList[idx] = { ...ordersList[idx], ...payload };
+            showToast(`已更新「${name}」的點餐紀錄！`);
+          } else {
+            ordersList.push({ id: crypto.randomUUID(), createdAt: Date.now(), ...payload });
+            showToast(`已登記「${finalDrink}」（預覽單機模式）`);
+          }
+          renderOrdersUI();
+        }
+        resetForm();
+      } catch (err) {
+        console.error('送出訂單失敗:', err);
+        showToast('送出時發生錯誤，請稍後再試', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function startEditOrder(orderId) {
+      const target = ordersList.find(o => o.id === orderId);
+      if (!target) return;
+
+      document.getElementById('edit-order-id').value = target.id;
+      document.getElementById('input-name').value = target.name;
+      document.getElementById('input-note').value = target.note || '';
+
+      const meta = findDrinkMeta(target.drink);
+      if (meta) {
+        isCustomDrinkMode = false;
+        document.getElementById('custom-drink-wrapper').classList.add('hidden');
+        document.getElementById('input-custom-drink').value = '';
+        selectedDrinkName = meta.name;
+        selectedDrinkTags = meta.tags || [];
+      } else {
+        isCustomDrinkMode = true;
+        document.getElementById('custom-drink-wrapper').classList.remove('hidden');
+        document.getElementById('input-custom-drink').value = target.drink;
+        selectedDrinkName = target.drink;
+        selectedDrinkTags = [];
+      }
+
+      selectedSugar = target.sugar || '微糖';
+      selectedIce = target.ice || '微冰';
+      selectedToppings = new Set(Array.isArray(target.toppings) ? target.toppings : []);
+
+      renderDrinkGrid();
+      updateSelectedDrinkDisplay();
+      updateToppingWarning();
+      renderSugarButtons();
+      renderIceButtons();
+      renderToppingButtons();
+
+      document.getElementById('form-heading').innerHTML = `<span>✏️</span> 修改「${escapeHtml(target.name)}」的訂單`;
+      document.getElementById('submit-btn-text').textContent = '儲存修改內容';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('order-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetForm() {
+      document.getElementById('edit-order-id').value = '';
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-note').value = '';
+      document.getElementById('input-custom-drink').value = '';
+      document.getElementById('custom-drink-wrapper').classList.add('hidden');
+
+      isCustomDrinkMode = false;
+      selectedDrinkName = '';
+      selectedDrinkTags = [];
+      selectedSugar = '微糖';
+      selectedIce = '微冰';
+      selectedToppings = new Set();
+
+      renderDrinkGrid();
+      updateSelectedDrinkDisplay();
+      updateToppingWarning();
+      renderSugarButtons();
+      renderIceButtons();
+      renderToppingButtons();
+
+      document.getElementById('form-heading').innerHTML = `<span>✍️</span> 我要點飲料`;
+      document.getElementById('submit-btn-text').textContent = '確認送出點餐';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    async function deleteOrder(orderId) {
+      const target = ordersList.find(o => o.id === orderId);
+      if (!target) return;
+
+      try {
+        if (isFirebaseReady && currentUser) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'aniceholiday_orders', orderId);
+          await deleteDoc(docRef);
+        } else {
+          ordersList = ordersList.filter(o => o.id !== orderId);
+          renderOrdersUI();
+        }
+        showToast(`已刪除「${target.name}」的點餐紀錄`, 'info');
+      } catch (err) {
+        console.error('刪除失敗:', err);
+        showToast('刪除失敗，請稍後再試', 'error');
+      }
+    }
+
+    // ===========================
+    // 匯出 CSV 與複製文字
+    // ===========================
+    function exportCSV() {
+      if (ordersList.length === 0) {
+        showToast('目前沒有點餐資料可匯出喔！', 'error');
+        return;
+      }
+      const headers = ['序號', '姓名或稱呼', '飲料品項', '甜度', '冰塊', '加料與備註'];
+      const rows = ordersList.map((o, idx) => [
+        idx + 1,
+        o.name,
+        o.drink,
+        o.sugar,
+        o.ice,
+        formatToppingsAndNote(o)
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
+
+      // 加入 UTF-8 BOM 確保 Excel 開啟不亂碼
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `一沐日_辦公室點餐明細_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 Excel (CSV) 檔案！');
+    }
+
+    function copySummaryText() {
+      if (ordersList.length === 0) {
+        showToast('目前還沒有點餐資料喔！', 'error');
+        return;
+      }
+      const groups = buildSummaryGroups();
+      const lines = groups.map((item, idx) =>
+        `${idx + 1}. ${item.drink}（${item.sugar}／${item.ice}${item.extra ? '／' + item.extra : ''}）× ${item.count} 杯`
+      );
+      const fullText = `【一沐日 ANICEHOLIDAY 訂購清單】\n總計：${ordersList.length} 杯\n--------------------\n${lines.join('\n')}`;
+      copyToClipboard(fullText, '已複製訂購彙整清單！可直接傳給店家或照著唸');
+    }
+
+    function copyInviteMessage() {
+      const pageUrl = window.location.href;
+      const msg = `各位夥伴好～感謝大家這段時間在業務上的照顧與幫忙！🙏\n因個人生涯規劃即將調任新單位，想請大家喝「一沐日 ANICEHOLIDAY」的飲料！\n\n請大家於【${currentSettings.deadline}】點選下方網頁登記您想喝的品項（直接點選按鈕即可，不方便填寫也可以直接跟我說一聲，我幫您登記喔！）：\n🔗 點餐網頁：${pageUrl}`;
+      copyToClipboard(msg, '已複製 LINE 邀請文案！可直接貼到科室群組');
+    }
+
+    // ===========================
+    // 設定 Modal 與菜單圖片壓縮
+    // ===========================
+    function openSettingsModal() {
+      document.getElementById('cfg-title').value = currentSettings.title;
+      document.getElementById('cfg-subtitle').value = currentSettings.subtitle;
+      document.getElementById('cfg-deadline').value = currentSettings.deadline;
+      document.getElementById('cfg-menu-url').value =
+        currentSettings.menuImage && currentSettings.menuImage.startsWith('http') ? currentSettings.menuImage : '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function handleMenuImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 1200;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          currentSettings.menuImage = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('cfg-menu-url').value = '';
+          showToast('菜單圖片已載入，請記得點選「儲存設定」生效！', 'info');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveSettings() {
+      const urlInput = document.getElementById('cfg-menu-url').value.trim();
+      const updated = {
+        title: document.getElementById('cfg-title').value.trim() || DEFAULT_SETTINGS.title,
+        subtitle: document.getElementById('cfg-subtitle').value.trim() || DEFAULT_SETTINGS.subtitle,
+        deadline: document.getElementById('cfg-deadline').value.trim() || DEFAULT_SETTINGS.deadline,
+        menuImage: urlInput ? urlInput : currentSettings.menuImage
+      };
+
+      try {
+        if (isFirebaseReady && currentUser) {
+          const cfgDoc = doc(db, 'artifacts', appId, 'public', 'data', 'aniceholiday_config', 'main');
+          await setDoc(cfgDoc, updated);
+        } else {
+          currentSettings = updated;
+          renderSettingsUI();
+        }
+        closeSettingsModal();
+        showToast('活動與菜單設定已更新！');
+      } catch (err) {
+        console.error('儲存設定失敗:', err);
+        showToast('儲存失敗（若圖片檔案過大請改貼圖片網址）', 'error');
+      }
+    }
+
+    // ===========================
+    // 綁定所有事件監聽器
+    // ===========================
+    function bindEvents() {
+      document.getElementById('order-form').addEventListener('submit', handleOrderSubmit);
+      document.getElementById('cancel-edit-btn').addEventListener('click', resetForm);
+
+      // 自行輸入品項切換
+      document.getElementById('toggle-custom-drink-btn').addEventListener('click', () => {
+        const wrapper = document.getElementById('custom-drink-wrapper');
+        isCustomDrinkMode = !isCustomDrinkMode;
+        if (isCustomDrinkMode) {
+          wrapper.classList.remove('hidden');
+          selectedDrinkTags = [];
+          selectedDrinkName = document.getElementById('input-custom-drink').value.trim();
+          document.getElementById('input-custom-drink').focus();
+        } else {
+          wrapper.classList.add('hidden');
+          selectedDrinkName = '';
+        }
+        renderDrinkGrid();
+        updateSelectedDrinkDisplay();
+        updateToppingWarning();
+      });
+
+      document.getElementById('input-custom-drink').addEventListener('input', (e) => {
+        if (isCustomDrinkMode) {
+          selectedDrinkName = e.target.value.trim();
+          selectedDrinkTags = [];
+          updateSelectedDrinkDisplay();
+          updateToppingWarning();
+        }
+      });
+
+      // 統計頁籤切換
+      document.getElementById('tab-detail-btn').addEventListener('click', () => switchResultTab('detail'));
+      document.getElementById('tab-summary-btn').addEventListener('click', () => switchResultTab('summary'));
+
+      // 匯出與複製按鈕
+      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+      document.getElementById('copy-summary-btn').addEventListener('click', copySummaryText);
+      document.getElementById('copy-invite-btn').addEventListener('click', copyInviteMessage);
+
+      // 設定 Modal
+      document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('close-settings-x-btn').addEventListener('click', closeSettingsModal);
+      document.getElementById('cancel-settings-btn').addEventListener('click', closeSettingsModal);
+      document.getElementById('save-settings-btn').addEventListener('click', saveSettings);
+      document.getElementById('settings-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'settings-modal') closeSettingsModal();
+      });
+      document.getElementById('cfg-menu-file').addEventListener('change', handleMenuImageUpload);
+      document.getElementById('clear-menu-img-btn').addEventListener('click', () => {
+        currentSettings.menuImage = '';
+        document.getElementById('cfg-menu-url').value = '';
+        document.getElementById('cfg-menu-file').value = '';
+        showToast('已清除菜單圖片，請點選「儲存設定」', 'info');
+      });
+
+      // 菜單放大 Modal
+      const openMenu = () => {
+        if (currentSettings.menuImage) document.getElementById('menu-modal').classList.remove('hidden');
+      };
+      const closeMenu = () => document.getElementById('menu-modal').classList.add('hidden');
+      document.getElementById('open-menu-modal-btn').addEventListener('click', openMenu);
+      document.getElementById('display-menu-thumb').addEventListener('click', openMenu);
+      document.getElementById('close-menu-modal-btn').addEventListener('click', closeMenu);
+      document.getElementById('menu-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'menu-modal') closeMenu();
+      });
+    }
+
+    function switchResultTab(tabName) {
+      activeResultTab = tabName;
+      const detailBtn = document.getElementById('tab-detail-btn');
+      const summaryBtn = document.getElementById('tab-summary-btn');
+      const detailPanel = document.getElementById('panel-detail');
+      const summaryPanel = document.getElementById('panel-summary');
+
+      if (tabName === 'detail') {
+        detailBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition bg-white text-tea-700 shadow-sm';
+        summaryBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition text-stone-600 hover:text-tea-700';
+        detailPanel.classList.remove('hidden');
+        summaryPanel.classList.add('hidden');
+      } else {
+        summaryBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition bg-white text-tea-700 shadow-sm';
+        detailBtn.className = 'flex-1 sm:flex-none px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm sm:text-base transition text-stone-600 hover:text-tea-700';
+        summaryPanel.classList.remove('hidden');
+        detailPanel.classList.add('hidden');
+      }
+    }
+
+    // ===========================
+    // Firebase 即時同步初始化
+    // ===========================
+    async function initFirebase() {
+      const syncDot = document.getElementById('sync-dot');
+      const syncText = document.getElementById('sync-text');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          syncDot.className = 'w-2 h-2 rounded-full bg-sage-500';
+          syncText.textContent = '單機預覽模式';
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+        isFirebaseReady = true;
+        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        syncText.textContent = '多人即時同步中';
+
+        // 監聽活動設定
+        const cfgDoc = doc(db, 'artifacts', appId, 'public', 'data', 'aniceholiday_config', 'main');
+        onSnapshot(
+          cfgDoc,
+          (snap) => {
+            if (snap.exists()) {
+              currentSettings = { ...DEFAULT_SETTINGS, ...snap.data() };
+              renderSettingsUI();
+            }
+          },
+          (err) => console.error('監聽設定失敗:', err)
+        );
+
+        // 監聽點餐列表（全量取得後於記憶體排序，符合無複合查詢規範）
+        const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'aniceholiday_orders');
+        onSnapshot(
+          ordersCol,
+          (snapshot) => {
+            const loaded = [];
+            snapshot.forEach(docSnap => {
+              loaded.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            loaded.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            ordersList = loaded;
+            renderOrdersUI();
+          },
+          (err) => console.error('監聽訂單失敗:', err)
+        );
+      } catch (err) {
+        console.error('雲端初始化失敗，切換為單機預覽模式:', err);
+        syncDot.className = 'w-2 h-2 rounded-full bg-sage-500';
+        syncText.textContent = '單機預覽模式';
+      }
+    }
+
+    // ===========================
+    // 啟動應用程式
+    // ===========================
+    function bootstrap() {
+      renderSettingsUI();
+      renderCategoryTabs();
+      renderDrinkGrid();
+      updateSelectedDrinkDisplay();
+      renderSugarButtons();
+      renderIceButtons();
+      renderToppingButtons();
+      renderOrdersUI();
+      bindEvents();
+      initFirebase();
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
