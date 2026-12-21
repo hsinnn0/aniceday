@@ -1522,8 +1522,8 @@
       { name: '琥珀粉圓', sub: '可加於熱飲', hot: true, group: 'fenyuan' }
     ];
 
-    const SUGAR_LIST = ['正常糖', '少糖', '半糖', '微糖', '一分糖', '無糖'];
-    const ICE_LIST = ['正常冰', '少冰', '微冰', '去冰', '常溫', '溫飲', '熱飲'];
+    const SUGAR_LIST = ['正常糖', '少糖（7分）', '半糖（5分）', '微糖（3分）', '微微糖（1分）', '無糖'];
+    const ICE_LIST = ['正常冰', '少冰', '微冰', '去冰（小碎冰）', '完全去冰', '熱飲'];
 
     // 快速索引
     const DRINK_MAP = new Map();
@@ -1537,7 +1537,7 @@
     // 2. 狀態與儲存層（Firestore + localStorage 降級）
     // ==========================================
     const DEFAULT_SETTINGS = {
-      title: '一沐日 ANICEHOLIDAY｜感謝下午茶點餐',
+      title: '一沐日 ANICEHOLIDAY｜下午茶時光',
       subtitle: '謝謝大家這段時間的照顧，請於截止前點選您喜歡的飲品！',
       menuImage: ''
     };
