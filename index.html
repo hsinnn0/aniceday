@@ -1751,7 +1751,7 @@
         sugarContainer.innerHTML = `<button type="button" class="opt-btn selected" style="grid-column:1 / -1;">固定糖度</button>`;
       } else {
         if (isNormalHalfOnly) {
-          if (selectedSugar !== '正常糖' && selectedSugar !== '半糖') {
+          if (selectedSugar !== '正常糖' && selectedSugar !== '半糖（5分）') {
             selectedSugar = info.recommendHalf ? '半糖' : '半糖';
           }
           sugarHint.textContent = info.recommendHalf ? '僅供正常與半糖（推薦半糖）' : '僅供正常與半糖兩種選擇';
