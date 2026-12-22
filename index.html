@@ -1522,7 +1522,7 @@
       { name: '琥珀粉圓', sub: '可加於熱飲', hot: true, group: 'fenyuan' }
     ];
 
-    const SUGAR_LIST = ['正常糖', '少糖（7分）', '半糖（5分）', '微糖（3分）', '微微糖（1分）', '無糖'];
+    const SUGAR_LIST = ['正常糖', '少糖（7分）', '半糖', '微糖（3分）', '微微糖（1分）', '無糖'];
     const ICE_LIST = ['正常冰', '少冰', '微冰', '去冰（小碎冰）', '完全去冰', '熱飲'];
 
     // 快速索引
@@ -1751,7 +1751,7 @@
         sugarContainer.innerHTML = `<button type="button" class="opt-btn selected" style="grid-column:1 / -1;">固定糖度</button>`;
       } else {
         if (isNormalHalfOnly) {
-          if (selectedSugar !== '正常糖' && selectedSugar !== '半糖（5分）') {
+          if (selectedSugar !== '正常糖' && selectedSugar !== '半糖') {
             selectedSugar = info.recommendHalf ? '半糖' : '半糖';
           }
           sugarHint.textContent = info.recommendHalf ? '僅供正常與半糖（推薦半糖）' : '僅供正常與半糖兩種選擇';
