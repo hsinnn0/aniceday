@@ -2118,6 +2118,12 @@
 
     async function deleteOrder(id) {
       try {
+        const input = prompt("請輸入密碼以刪除此筆點餐：");
+        if (input === null) return;
+        if (input !== ADMIN_PASSWORD) {
+        alert("密碼錯誤，無法刪除！");
+        return;
+          }
         if (useFirebase && db && currentUser) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', id));
         } else {
